@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+        :root {
+            --bg-color: #1a1a2e;
+            --primary-color: #16213e;
+            --secondary-color: #0f3460;
+            --accent-color: #e94560;
+            --text-color: #dcdcdc;
+            --star-color: #f9c536;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background-image: linear-gradient(45deg, rgba(22, 33, 62, 0.8) 0%, rgba(15, 52, 96, 0.8) 100%);
+        }
+
+        .container {
+            display: flex;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .form-container,
+        .reviews-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            color: var(--text-color);
+        }
+
+        .form-container {
+            flex: 1;
+        }
+
+        .reviews-container {
+            flex: 1.2;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        .reviews-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .reviews-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .reviews-container::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: var(--text-color);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background-color: var(--accent-color);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        h2:hover::after {
+            width: 100%;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 1.2rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(220, 220, 220, 0.6);
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.5);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        #char-counter {
+            font-size: 0.85rem;
+            color: #aaa;
+            text-align: right;
+            margin-top: -0.8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .rating-input {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .rating-input .star {
+            font-size: 2.5rem;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0 5px;
+            transform-origin: center bottom;
+        }
+
+        .rating-input .star:hover,
+        .rating-input .star.hovered {
+            color: var(--star-color);
+            transform: scale(1.2);
+        }
+
+        .rating-input .star.selected {
+            color: var(--star-color);
+            text-shadow: 0 0 15px var(--star-color);
+        }
+
+        button#submitBtn {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 1.2rem;
+            border-radius: 10px;
+            font-family: var(--font-family);
+            background: var(--accent-color);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        button#submitBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.6);
+        }
+
+        button.action-btn {
+            background: none;
+            box-shadow: none;
+            padding: 4px 8px;
+            font-size: 0.9rem;
+            margin: 0 5px;
+            border-radius: 5px;
+            transition: color 0.3s ease, background 0.2s ease;
+        }
+
+        button.edit-btn {
+            color: #4caf50;
+        }
+
+        button.edit-btn:hover {
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        button.delete-btn {
+            color: #f44336;
+        }
+
+        button.delete-btn:hover {
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        .review {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            animation: slideInReview 0.5s ease forwards;
+            opacity: 0;
+            transform: translateX(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .review:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes slideInReview {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .review strong {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+        }
+
+        .timestamp {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .rating {
+            color: var(--star-color);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .reviews-container {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <h2>Leave a Review</h2>
+            <input type="text" id="username" placeholder="Your Name" required>
+            
+            <div class="rating-input">
+                <span class="star" data-value="1">☆</span>
+                <span class="star" data-value="2">☆</span>
+                <span class="star" data-value="3">☆</span>
+                <span class="star" data-value="4">☆</span>
+                <span class="star" data-value="5">☆</span>
+            </div>
+            <input type="hidden" id="rating" value="">
+
+            <textarea id="comment" placeholder="Share your experience..." rows="5" required maxlength="500"></textarea>
+            <div id="char-counter">500 characters remaining</div>
+            <input type="hidden" id="edit-timestamp">
+            <button id="submitBtn">Submit Review</button>
+        </div>
+
+        <div class="reviews-container">
+            <h2>Recent Reviews</h2>
+            <div id="reviewsList"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const stars = document.querySelectorAll('.rating-input .star');
+            const ratingInput = document.getElementById('rating');
+            const comment = document.getElementById('comment');
+            const charCounter = document.getElementById('char-counter');
+            const submitBtn = document.getElementById('submitBtn');
+            const usernameInput = document.getElementById('username');
+            const editTimestampInput = document.getElementById('edit-timestamp');
+            const reviewsList = document.getElementById('reviewsList');
+
+            function resetStarHovers() {
+                stars.forEach(star => star.classList.remove('hovered'));
+            }
+
+            function displayReviews() {
+                const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+                reviewsList.innerHTML = '';
+                if (reviews.length === 0) {
+                    reviewsList.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.7);">No reviews yet. Be the first!</p>';
+                    return;
+                }
+                reviews.forEach((review, index) => {
+                    const reviewElement = document.createElement('div');
+                    reviewElement.className = 'review';
+                    reviewElement.style.animationDelay = `${index * 0.1}s`;
+                    reviewElement.innerHTML = `
+                        <div class="review-header">
+                            <p><strong>${review.username}</strong> <span class="timestamp">${review.timestamp}</span></p>
+                            <div class="review-actions">
+                                <button class="action-btn edit-btn" data-timestamp="${review.timestamp}">Edit</button>
+                                <button class="action-btn delete-btn" data-timestamp="${review.timestamp}">Delete</button>
+                            </div>
+                        </div>
+                        <p class="rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</p>
+                        <p>${review.comment}</p>
+                    `;
+                    reviewsList.appendChild(reviewElement);
+                });
+            }
+
+            function handleEdit(timestamp) {
+                const reviews = JSON.parse(localStorage.getItem('reviews') || '[]' );
+                const reviewToEdit = reviews.find(r => r.timestamp === timestamp);
+                if (reviewToEdit) {
+                    usernameInput.value = reviewToEdit.username;
+                    comment.value = reviewToEdit.comment;
+                    ratingInput.value = reviewToEdit.rating;
+                    stars.forEach((s, i) => {
+                        s.classList.toggle('selected', i < reviewToEdit.rating);
+                    });
+                    editTimestampInput.value = timestamp;
+                    submitBtn.textContent = 'Update Review';
+                    comment.dispatchEvent(new Event('input'));
+                    usernameInput.focus();
+                }
+            }
+
+            function handleDelete(timestamp) {
+                if (confirm('Are you sure you want to delete this review?')) {
+                    let reviews = JSON.parse(localStorage.getItem('reviews') || '[]' );
+                    reviews = reviews.filter(r => r.timestamp !== timestamp);
+                    localStorage.setItem('reviews', JSON.stringify(reviews));
+                    displayReviews();
+                }
+            }
+
+            // Star rating logic
+            stars.forEach(star => {
+                star.addEventListener('mouseover', function() {
+                    resetStarHovers();
+                    const value = this.dataset.value;
+                    for (let i = 0; i < value; i++) {
+                        stars[i].classList.add('hovered');
+                    }
+                });
+                star.addEventListener('mouseout', resetStarHovers);
+                star.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    ratingInput.value = value;
+                    stars.forEach((s, i) => {
+                        s.classList.toggle('selected', i < value);
+                    });
+                });
+            });
+
+            // Character counter logic
+            comment.addEventListener('input', function() {
+                const remaining = 500 - this.value.length;
+                charCounter.textContent = `${remaining} characters remaining`;
+            });
+
+            // Form submission
+            submitBtn.addEventListener('click', function() {
+                const username = usernameInput.value.trim();
+                const commentText = comment.value.trim();
+                const rating = ratingInput.value;
+                let reviews = JSON.parse(localStorage.getItem('reviews') || '[]' );
+
+                if (!username || !commentText || !rating) {
+                    alert('Please fill all fields and select a rating.');
+                    return;
+                }
+
+                const editTimestamp = editTimestampInput.value;
+
+                if (editTimestamp) {
+                    const reviewIndex = reviews.findIndex(r => r.timestamp === editTimestamp);
+                    if (reviewIndex > -1) {
+                        reviews[reviewIndex] = { ...reviews[reviewIndex], username, comment: commentText, rating };
+                    }
+                    editTimestampInput.value = '';
+                    submitBtn.textContent = 'Submit Review';
+                } else {
+                    const review = {
+                        username,
+                        comment: commentText,
+                        rating,
+                        timestamp: new Date().toLocaleString()
+                    };
+                    reviews.unshift(review);
+                }
+
+                localStorage.setItem('reviews', JSON.stringify(reviews));
+                displayReviews();
+
+                // Reset form
+                usernameInput.value = '';
+                comment.value = '';
+                ratingInput.value = '';
+                stars.forEach(s => s.classList.remove('selected', 'hovered'));
+                charCounter.textContent = '500 characters remaining';
+            });
+
+            // Event delegation for edit and delete buttons
+            reviewsList.addEventListener('click', function(e) {
+                const target = e.target;
+                if (target.classList.contains('edit-btn')) {
+                    handleEdit(target.dataset.timestamp);
+                } else if (target.classList.contains('delete-btn')) {
+                    handleDelete(target.dataset.timestamp);
+                }
+            });
+
+            // Initial display
+            displayReviews();
+        });
+    </script>
+</body>
+</html>
